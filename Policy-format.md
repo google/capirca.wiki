@@ -126,11 +126,17 @@ NOTE: all of these fields are required.
 ### NSXV ###
 The nsxv header designation has the following format:
 ```
-target:: nsxv {inet|inet6} [filter name]
+target:: nsxv {section_name} {inet|inet6|mixed} section-id securitygroup securitygroupId
 ```
+  * _section_name_: specifies the name of the section all terms in this header apply to. [mandatory field]
   * _inet_: specifies the output should be for IPv4 only filters. This is the default format.
   * _inet6_: specifies the output be for IPv6 only filters.
-  * _filter name_: defines the name of the nsxv filter.
+  * _mixed_: specifies that the resulting filter should render both IPv4 and IPv6 addresses.
+  * _sectionId_: specifies the Id for the section [optional]
+  * _securitygroup_: specifies that the appliedTo should be security group [optional]
+  * _securitygroupId_: specifies the Id of the security group [mandatory if securitygroup is given]
+
+(Required keywords option and verbatim are not supported in NSX)
 
 ### Iptables ###
 NOTE: Iptables produces output that must be passed, line by line, to the 'iptables/ip6tables' command line.  For 'iptables-restore' compatible output, please use the [Speedway](PolicyFormat#Speedway.md) generator.
