@@ -106,9 +106,10 @@ See Cisco
 ### GCE ###
 The GCE header designation has the following format:
 ```
-target:: gce [filter name]
+target:: gce [filter name] [direction]
 ```
   * _filter name_: defines the name of the gce filter.
+  * _direction_: defines the direction, valid inputs are INGRESS and EGRESS (default:INGRESS)
 
 ### NFTables ###
 The NFTables header designation has the following format:
