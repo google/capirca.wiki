@@ -20,7 +20,7 @@ For example, the following simple header defines a filter that can generate outp
 header {
   comment:: "Example header for juniper and iptables filter."
   target:: juniper edge-filter
-  target:: speedway INPUT 
+  target:: speedway INPUT
   target:: iptables INPUT
   target:: cisco edge-filter
 }
@@ -36,7 +36,16 @@ Likewise, the 4th target, "cisco" simply specifies the name of the access contro
 
 Each target platform may have different possible arguments, which are detailed in the following subsections.
 
-### Arista ###
+## Terms Section ##
+
+Terms defines access control rules within a filter.  Once the filter is defined in the header sections, it is followed by one or more terms.  Terms are enclosed in brackets and use keywords to specify the functionality of a specific access control.
+
+A term section begins with the keyword term, followed by a term name.  Opening and closing brackets follow, which include the keywords and tokens to define the matching and action of the access control term.
+
+The keywords fall into two categories, those are are required to be supported by all output generators, and those that are optionally supported by each generator.  Optional keywords are intended to provide additional flexibility when developing policies on a single target platform.
+
+**WARNING:** When developing filters that are intended to be rendered across multiple generators (cisco, iptables & juniper for example) it is strongly recommended to only use required keyword tokens in the policy terms.  This will help ensure each platform's rendered filter will contain compatible security policies.
+## Arista
 The arista header designation has the following format:
 ```
 target:: arista [filter name] {standard|extended|object-group|inet6}
@@ -46,38 +55,115 @@ target:: arista [filter name] {standard|extended|object-group|inet6}
   * _extended_: specifies that the output should be an extended access list
   * _object-group_: specifies this is a arista extended access list, and that object-groups should be used for ports and addresses.
   * _inet6_: specifies the output be for IPv6 only filters.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _address::_ One or more network address tokens, matches source or destination.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _dscp_match::_ Match a DSCP number.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### Aruba ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+### Option 
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+
+## Aruba
 The aruba header designation has the following format:
 ```
 target:: aruba [filter name] {ipv6}
 ```
   * _filter name_: defines the name of the arista filter.
   * _ipv6_: specifies the output be for IPv6 only filters.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### Brocade ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+
+### Option 
+* _destination-is-user::_ Aruba option to specify that the destination should be a user.
+* _negate::_ Used with DSM summarizer, negates the DSM.
+* _source-is-user::_ Aruba option to specify that the source should be a user.
+
+## Brocade
 See Cisco
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _address::_ One or more network address tokens, matches source or destination.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _dscp_match::_ Match a DSCP number.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### Juniper ###
-The juniper header designation has the following format:
-```
-target:: juniper [filter name] {inet|inet6|bridge} {dsmo} {not-interface-specific}
-```
-  * _filter name_: defines the name of the juniper filter.
-  * _inet_: specifies the output should be for IPv4 only filters. This is the default format.
-  * _inet6_: specifies the output be for IPv6 only filters.
-  * _bridge_: specifies the output should render a Juniper bridge filter.
-  * _dsmo_: Enable discontinuous subnet mask summarization.
-  * _not-interface-specific_: Toggles "interface-specific" inside of a term.
+## Sub Tokens
 
-When _inet4_ or _inet6_ is specified, naming tokens with both IPv4 and IPv6 filters will be rendered using only the specified addresses.
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
 
-The default format is _inet4_, and is implied if not other argument is given.
+### Option 
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
 
-### SRX LO ###
-SRX Loopback is a stateless Juniper ACL with minor changes. Please see code for changes.
-
-### Cisco ###
+## Cisco
 The cisco header designation has the following format:
 ```
 target:: cisco [filter name] {extended|standard|object-group|inet6|mixed} {dsmo}
@@ -93,53 +179,216 @@ target:: cisco [filter name] {extended|standard|object-group|inet6|mixed} {dsmo}
 When _inet4_ or _inet6_ is specified, naming tokens with both IPv4 and IPv6 filters will be rendered using only the specified addresses.
 
 The default format is _inet4_, and is implied if not other argument is given.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _address::_ One or more network address tokens, matches source or destination.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _dscp_match::_ Match a DSCP number.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### Cisco ASA ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+### Option 
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+
+## CiscoASA
 The ciscoasa header designation has the following format:
 ```
 target:: ciscoasa [filter name]
 ```
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### CiscoXR ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+### Option 
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+
+## CiscoXR
 See Cisco
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _address::_ One or more network address tokens, matches source or destination.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _dscp_match::_ Match a DSCP number.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### GCE ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+### Option 
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+
+## GCE
 The GCE header designation has the following format:
 ```
 target:: gce [filter name] [direction]
 ```
   * _filter name_: defines the name of the gce filter.
   * _direction_: defines the direction, valid inputs are INGRESS and EGRESS (default:INGRESS)
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _destination_tag::_ Tag name to be used for destination filtering.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _priority_ Relative priority of rules when evaluated on the platform.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _source-tag::_ Tag name used for source filtering.
 
-### NFTables ###
-The NFTables header designation has the following format:
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+
+## Ipset
+Ipset is a system inside the Linux kernel, which can very efficiently store and match IPv4 and IPv6 addresses. This can be used to dramatically increase performance of iptables firewall.
+
+The Ipset header designation follows the Iptables format above, but uses the target platform of 'ipset':
 ```
-target:: nftables [chain name] [filter name] [priority] [inet|inet6]
+target:: ipset [INPUT|OUTPUT|FORWARD|custom] {ACCEPT|DROP} {truncatenames} {nostate} {inet|inet6}
 ```
-  * _chain name_: defines the name of the nftables chain.
-  * _filter name_: defines the name of the nftables filter.
-  * _priority_: defines the integer of the nftables chain priority.
-  * _inet_: specifies that the resulting filter should only render IPv4 addresses.
-  * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _counter::_ Update a counter for matching packets
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-interface::_ Specify specific interface a term should apply to (e.g. destination-interface:: eth3)
+* _destination-port::_ One or more service definition tokens
+* _destination-prefix::_ Specify destination-prefix matching (e.g. source-prefix:: configured-neighbors-only)
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _fragement-offset::_ specify a fragment offset of a fragmented packet
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _packet-length::_ specify packet length.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _routing-instance::_ specify routing instance for matching packets.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-interface::_ specify specific interface a term should apply to (e.g. source-interface:: eth3).
+* _source-port::_ one or more service definition tokens.
+* _source-prefix::_ specify source-prefix matching (e.g. source-prefix:: configured-neighbors-only).
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-NOTE: all of these fields are required.
+## Sub Tokens
 
-### NSXV ###
-The nsxv header designation has the following format:
-```
-target:: nsxv {section_name} {inet|inet6|mixed} section-id securitygroup securitygroupId
-```
-  * _section_name_: specifies the name of the section all terms in this header apply to. [mandatory field]
-  * _inet_: specifies the output should be for IPv4 only filters. This is the default format.
-  * _inet6_: specifies the output be for IPv6 only filters.
-  * _mixed_: specifies that the resulting filter should render both IPv4 and IPv6 addresses.
-  * _sectionId_: specifies the Id for the section [optional]
-  * _securitygroup_: specifies that the appliedTo should be security group [optional]
-  * _securitygroupId_: specifies the Id of the security group [mandatory if securitygroup is given]
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
 
-(Required keywords option and verbatim are not supported in NSX)
+### Option 
+* _ack::_ Match on ACK flag being present.
+* _all::_ Matches all protocols.
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _fin::_ Match on FIN flag being present.
+* _first-fragment::_ Only match on first fragment of a fragmented pakcet.
+* _initial::_ Only matches on initial packet.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _none::_ Matches none.
+* _psh::_ Match on PSH flag being present.
+* _rst::_ Match on RST flag being present.
+* _sample::_ Samples traffic for netflow.
+* _syn::_ Match on SYN flag being present.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+* _urg::_ Match on URG flag being present.
 
-### Iptables ###
+## Iptables
 NOTE: Iptables produces output that must be passed, line by line, to the 'iptables/ip6tables' command line.  For 'iptables-restore' compatible output, please use the [Speedway](PolicyFormat#Speedway.md) generator.
 
 The Iptables header designation has the following format:
@@ -156,8 +405,400 @@ target:: iptables [INPUT|OUTPUT|FORWARD|custom] {ACCEPT|DROP} {truncatenames} {n
   * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
   * _truncatenames_: specifies to abbreviate term names if necessary (see lib/iptables.py:_CheckTerMLength for abbreviation table)
   *_nostate_: specifies to produce 'stateless' filter output (e.g. no connection tracking)_
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _counter::_ Update a counter for matching packets
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-interface::_ Specify specific interface a term should apply to (e.g. destination-interface:: eth3)
+* _destination-port::_ One or more service definition tokens
+* _destination-prefix::_ Specify destination-prefix matching (e.g. source-prefix:: configured-neighbors-only)
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _fragement-offset::_ specify a fragment offset of a fragmented packet
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _packet-length::_ specify packet length.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _routing-instance::_ specify routing instance for matching packets.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-interface::_ specify specific interface a term should apply to (e.g. source-interface:: eth3).
+* _source-port::_ one or more service definition tokens.
+* _source-prefix::_ specify source-prefix matching (e.g. source-prefix:: configured-neighbors-only).
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### Speedway ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+### Option 
+* _ack::_ Match on ACK flag being present.
+* _all::_ Matches all protocols.
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _fin::_ Match on FIN flag being present.
+* _first-fragment::_ Only match on first fragment of a fragmented pakcet.
+* _initial::_ Only matches on initial packet.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _none::_ Matches none.
+* _psh::_ Match on PSH flag being present.
+* _rst::_ Match on RST flag being present.
+* _sample::_ Samples traffic for netflow.
+* _syn::_ Match on SYN flag being present.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+* _urg::_ Match on URG flag being present.
+
+## Juniper
+The juniper header designation has the following format:
+```
+target:: juniper [filter name] {inet|inet6|bridge} {dsmo} {not-interface-specific}
+```
+  * _filter name_: defines the name of the juniper filter.
+  * _inet_: specifies the output should be for IPv4 only filters. This is the default format.
+  * _inet6_: specifies the output be for IPv6 only filters.
+  * _bridge_: specifies the output should render a Juniper bridge filter.
+  * _dsmo_: Enable discontinuous subnet mask summarization.
+  * _not-interface-specific_: Toggles "interface-specific" inside of a term.
+
+When _inet4_ or _inet6_ is specified, naming tokens with both IPv4 and IPv6 filters will be rendered using only the specified addresses.
+
+The default format is _inet4_, and is implied if not other argument is given.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _address::_ One or more network address tokens, matches source or destination.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _counter::_ Update a counter for matching packets
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _destination-prefix::_ Specify destination-prefix matching (e.g. source-prefix:: configured-neighbors-only)
+* _destination-prefix_except::_ Specify destination-prefix exception(TODO:cmas Fill in more).
+* _dscp_except::_ Do not match the DSCP number.
+* _dscp_match::_ Match a DSCP number.
+* _dscp_set::_ Match a DSCP set.
+* _ether_type::_ Match EtherType field.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _flexible-match-range Filter based on flexible match options.
+* _forwarding-class::_ Specify the forwarding class to match.
+* _forwarding-class_except::_ Do not match the specified forwarding classes.
+* _fragement-offset::_ specify a fragment offset of a fragmented packet
+* _hop-limit::_ Match the hop limit to the specified hop limit or set of hop limits.
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _loss-priority::_ Specify loss priority.
+* _name::_ Name of the term.
+* _next-ip::_ Used in filter based forwarding.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _packet-length::_ specify packet length.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _policer::_ specify which policer to apply to matching packets.
+* _port::_ Matches on source or destination ports. Takes a service token.
+* _precedence::_ specify precedence of range 0-7.  May be a single integer, or a space separated list.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _protocol\_except::_ allow all protocol "except" specified.
+* _qos::_ apply quality of service classification to matching packets (e.g. qos:: af4)
+* _routing-instance::_ specify routing instance for matching packets.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _source-prefix::_ specify source-prefix matching (e.g. source-prefix:: configured-neighbors-only).
+* _source-prefix-except::_ specify destination-prefix exception(TODO:cmas Fill in more).
+* _traffic-class-count::_ 
+* _traffic-type::_ specify traffic-type
+* _ttl::_ Matches on TTL.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+### Option 
+* _.*::_ wat
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _first-fragment::_ Only match on first fragment of a fragmented pakcet.
+* _sample::_ Samples traffic for netflow.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+
+## JuniperSRX
+Note: The Juniper SRX generator is currently in beta testing.
+```
+target:: srx from-zone [zone name] to-zone [zone name] {inet}
+```
+  * _from-zone_: static keyword, followed by user specified zone
+  * _to-zone_: static keyword, followed by user specified zone
+  * _inet_: Address family (only IPv4 tested at this time)
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _dscp_except::_ Do not match the DSCP number.
+* _dscp_match::_ Match a DSCP number.
+* _dscp_set::_ Match a DSCP set.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _timeout::_ specify application timeout. (default 60)
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
+* _vpn::_ Encapsulate outgoing IP packets and decapsulate incomfing IP packets.
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _count_
+* _deny_
+* _dscp_
+* _log_
+* _reject_
+
+## Nftables
+The NFTables header designation has the following format:
+```
+target:: nftables [chain name] [filter name] [priority] [inet|inet6]
+```
+  * _chain name_: defines the name of the nftables chain.
+  * _filter name_: defines the name of the nftables filter.
+  * _priority_: defines the integer of the nftables chain priority.
+  * _inet_: specifies that the resulting filter should only render IPv4 addresses.
+  * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
+
+NOTE: all of these fields are required.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _counter::_ Update a counter for matching packets
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _log-name::_ Name of log to log to.
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
+
+## Nsxv
+The nsxv header designation has the following format:
+```
+target:: nsxv {section_name} {inet|inet6|mixed} section-id securitygroup securitygroupId
+```
+  * _section_name_: specifies the name of the section all terms in this header apply to. [mandatory field]
+  * _inet_: specifies the output should be for IPv4 only filters. This is the default format.
+  * _inet6_: specifies the output be for IPv6 only filters.
+  * _mixed_: specifies that the resulting filter should render both IPv4 and IPv6 addresses.
+  * _sectionId_: specifies the Id for the section [optional]
+  * _securitygroup_: specifies that the appliedTo should be security group [optional]
+  * _securitygroupId_: specifies the Id of the security group [mandatory if securitygroup is given]
+
+(Required keywords option and verbatim are not supported in NSX)
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _reject_
+* _reject-with-tcp-rst_
+
+## PacketFilter
+Note: The PF generator is currently in alpha testing. The output should be compatible with OpenBSD v4.7 PF and later.
+```
+target:: packetfilter {inet|inet6|mixed}
+```
+  * _inet_: specifies that the resulting filter should only render IPv4 addresses.
+  * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
+  * _mixed_: specifies that the resulting filter should only render IPv4 and IPv6 addresses (default).
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+
+### Option 
+* _ack::_ Match on ACK flag being present.
+* _all::_ Matches all protocols.
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _fin::_ Match on FIN flag being present.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _psh::_ Match on PSH flag being present.
+* _rst::_ Match on RST flag being present.
+* _syn::_ Match on SYN flag being present.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _urg::_ Match on URG flag being present.
+
+## PaloAltoFW
+```
+target:: paloalto from-zone [zone name] to-zone [zone name]
+```
+  * _from-zone: static keyword, followed by user specified zone
+  * _to-zone: static keyword, followed by user specified zone
+
+Terms Section
+
+Optionally Supported Keywords
+
+  * _pan-application:: paloalto only, specify a Palo Alto application.
+
+The application needs to already be existing on the device.
+
+If an "application" is defined, but no "service", service will default to "application-default".
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _pan-application::_ Specify a Palo Alto application. Application must be defined on device.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-port::_ one or more service definition tokens.
+* _timeout::_ specify application timeout. (default 60)
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _count_
+* _deny_
+* _log_
+* _reject_
+
+## PcapFilter
+FILL ME IN
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+
+### Option 
+* _ack::_ Match on ACK flag being present.
+* _all::_ Matches all protocols.
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _fin::_ Match on FIN flag being present.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _none::_ Matches none.
+* _psh::_ Match on PSH flag being present.
+* _rst::_ Match on RST flag being present.
+* _syn::_ Match on SYN flag being present.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _urg::_ Match on URG flag being present.
+
+## Speedway
 NOTE: Speedway produces Iptables filtering output that is suitable for passing to the 'iptables-restore' command.
 
 The Speedway header designation has the following format:
@@ -174,43 +815,128 @@ target:: speedway [INPUT|OUTPUT|FORWARD|custom] {ACCEPT|DROP} {truncatenames} {n
   * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
   * _truncatenames_: specifies to abbreviate term names if necessary (see lib/iptables.py: CheckTermLength for abbreviation table)
   * _nostate_: specifies to produce 'stateless' filter output (e.g. no connection tracking)
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _counter::_ Update a counter for matching packets
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-interface::_ Specify specific interface a term should apply to (e.g. destination-interface:: eth3)
+* _destination-port::_ One or more service definition tokens
+* _destination-prefix::_ Specify destination-prefix matching (e.g. source-prefix:: configured-neighbors-only)
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _fragement-offset::_ specify a fragment offset of a fragmented packet
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _packet-length::_ specify packet length.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _routing-instance::_ specify routing instance for matching packets.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-interface::_ specify specific interface a term should apply to (e.g. source-interface:: eth3).
+* _source-port::_ one or more service definition tokens.
+* _source-prefix::_ specify source-prefix matching (e.g. source-prefix:: configured-neighbors-only).
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-### Juniper SRX ###
-Note: The Juniper SRX generator is currently in beta testing.
-```
-target:: srx from-zone [zone name] to-zone [zone name] {inet}
-```
-  * _from-zone_: static keyword, followed by user specified zone
-  * _to-zone_: static keyword, followed by user specified zone
-  * _inet_: Address family (only IPv4 tested at this time)
+## Sub Tokens
 
-### Palo Alto: ###
-```
-target:: paloalto from-zone [zone name] to-zone [zone name]
-```
-  * _from-zone: static keyword, followed by user specified zone
-  * _to-zone: static keyword, followed by user specified zone
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
 
-Terms Section
+### Option 
+* _ack::_ Match on ACK flag being present.
+* _all::_ Matches all protocols.
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _fin::_ Match on FIN flag being present.
+* _first-fragment::_ Only match on first fragment of a fragmented pakcet.
+* _initial::_ Only matches on initial packet.
+* _is-fragment::_ Matches on if a packet is a fragment.
+* _none::_ Matches none.
+* _psh::_ Match on PSH flag being present.
+* _rst::_ Match on RST flag being present.
+* _sample::_ Samples traffic for netflow.
+* _syn::_ Match on SYN flag being present.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
+* _urg::_ Match on URG flag being present.
 
-Optionally Supported Keywords
+## SRXlo
+SRX Loopback is a stateless Juniper ACL with minor changes. Please see code for changes.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _address::_ One or more network address tokens, matches source or destination.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _counter::_ Update a counter for matching packets
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _destination-prefix::_ Specify destination-prefix matching (e.g. source-prefix:: configured-neighbors-only)
+* _destination-prefix_except::_ Specify destination-prefix exception(TODO:cmas Fill in more).
+* _dscp_except::_ Do not match the DSCP number.
+* _dscp_match::_ Match a DSCP number.
+* _dscp_set::_ Match a DSCP set.
+* _ether_type::_ Match EtherType field.
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _forwarding-class::_ Specify the forwarding class to match.
+* _forwarding-class_except::_ Do not match the specified forwarding classes.
+* _fragement-offset::_ specify a fragment offset of a fragmented packet
+* _hop-limit::_ Match the hop limit to the specified hop limit or set of hop limits.
+* _icmp-code::_ Specifies the ICMP code to filter on.
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _logging::_ Specify that this packet should be logged via syslog.
+* _loss-priority::_ Specify loss priority.
+* _name::_ Name of the term.
+* _next-ip::_ Used in filter based forwarding.
+* _option::_ See platforms supported Options section.
+* _owner::_ Owner of the term, used for organizational purposes.
+* _packet-length::_ specify packet length.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _policer::_ specify which policer to apply to matching packets.
+* _port::_ Matches on source or destination ports. Takes a service token.
+* _precedence::_ specify precedence of range 0-7.  May be a single integer, or a space separated list.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _protocol\_except::_ allow all protocol "except" specified.
+* _qos::_ apply quality of service classification to matching packets (e.g. qos:: af4)
+* _routing-instance::_ specify routing instance for matching packets.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
+* _source-prefix::_ specify source-prefix matching (e.g. source-prefix:: configured-neighbors-only).
+* _source-prefix-except::_ specify destination-prefix exception(TODO:cmas Fill in more).
+* _traffic-class-count::_ 
+* _traffic-type::_ specify traffic-type
+* _ttl::_ Matches on TTL.
+* _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
 
-  * _pan-application:: paloalto only, specify a Palo Alto application.
+## Sub Tokens
 
-The application needs to already be existing on the device.
+### Actions
+* _accept_
+* _deny_
+* _next_
+* _reject_
+* _reject-with-tcp-rst_
 
-If an "application" is defined, but no "service", service will default to "application-default".
+### Option 
+* _.*::_ wat
+* _established::_ Only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
+* _first-fragment::_ Only match on first fragment of a fragmented pakcet.
+* _sample::_ Samples traffic for netflow.
+* _tcp-established::_ Only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
+* _tcp-initial::_ Only match initial packet for TCP protocol.
 
-### PF (Packetfilter) ###
-Note: The PF generator is currently in alpha testing. The output should be compatible with OpenBSD v4.7 PF and later.
-```
-target:: packetfilter {inet|inet6|mixed}
-```
-  * _inet_: specifies that the resulting filter should only render IPv4 addresses.
-  * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
-  * _mixed_: specifies that the resulting filter should only render IPv4 and IPv6 addresses (default).
-
-### Windows Advanced Firewall ###
+## WindowsAdvFirewall
 The Windows Advanced Firewall header designation has the following format:
 ```
 target:: windows_advfirewall {out|in} {inet|inet6|mixed}
@@ -219,81 +945,56 @@ target:: windows_advfirewall {out|in} {inet|inet6|mixed}
   * _in_: Specifies that the direction of packet flow is in.
   * _inet_: specifies that the resulting filter should only render IPv4 addresses.
   * _inet6_: specifies that the resulting filter should only render IPv6 addresses.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _icmp-type::_ Specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
 
-### Windows IPSec ###
+## Sub Tokens
+
+### Actions
+* _accept_
+* _deny_
+
+## WindowsIPSec
 The Windows IPSec header designation has the following format:
 ```
 target:: windows_advfirewall [filter_name]
 ```
   * _filter name_: defines the name of the Windows IPSec filter.
+## Term Format
+* _action::_ The action to take when matched. See Actions section for valid options.
+* _comment::_ A text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
+* _destination-address::_ One or more destination address tokens
+* _destination-exclude::_ Exclude one or more address tokens from the specified destination-address
+* _destination-port::_ One or more service definition tokens
+* _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
+* _name::_ Name of the term.
+* _option::_ See platforms supported Options section.
+* _platform::_ one or more target platforms for which this term should ONLY be rendered.
+*_platform-exclude:: one or more target platforms for which this term should NEVER be rendered.
+* _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
+* _source-address::_ one or more source address tokens.
+* _source-exclude::_ exclude one or more address tokens from the specified source-address.
+* _source-port::_ one or more service definition tokens.
 
-### Ipset ###
-Ipset is a system inside the Linux kernel, which can very efficiently store and match IPv4 and IPv6 addresses. This can be used to dramatically increase performance of iptables firewall.
+## Sub Tokens
 
-The Ipset header designation follows the Iptables format above, but uses the target platform of 'ipset':
-```
-target:: ipset [INPUT|OUTPUT|FORWARD|custom] {ACCEPT|DROP} {truncatenames} {nostate} {inet|inet6}
-```
-
-## Terms Section ##
-
-Terms defines access control rules within a filter.  Once the filter is defined in the header sections, it is followed by one or more terms.  Terms are enclosed in brackets and use keywords to specify the functionality of a specific access control.
-
-A term section begins with the keyword term, followed by a term name.  Opening and closing brackets follow, which include the keywords and tokens to define the matching and action of the access control term.
-
-The keywords fall into two categories, those are are required to be supported by all output generators, and those that are optionally supported by each generator.  Optional keywords are intended to provide additional flexibility when developing policies on a single target platform.
-
-**NOTE:** Some generators may silently ignore optional keyword tokens which they do not support.
-
-**WARNING:** When developing filters that are intended to be rendered across multiple generators (cisco, iptables & juniper for example) it is strongly recommended to only use required keyword tokens in the policy terms.  This will help ensure each platform's rendered filter will contain compatible security policies.
-
-### Keywords ###
-The following are a list of keywords that must be supported by all output generators:
-  * _action::_ the action to take when matched. [accept|deny|reject|next|reject-with-tcp-rst]
-  * _comment::_ a text comment enclosed in double-quotes.  The comment can extend over multiple lines if desired, until a closing quote is encountered.
-  * _destination-address::_ one or more destination address tokens
-  * _destination-exclude::_ exclude one or more address tokens from the specified destination-address
-  * _destination-port::_ one or more service definition tokens
-  * _expiration::_ stop rendering this term after specified date. [YYYY](YYYY.md)-[MM](MM.md)-[DD](DD.md)
-  * _icmp-type::_ specify icmp-type code to match, see section [ICMP TYPES](PolicyFormat#ICMP_TYPES.md) for list of valid arguments
-  * _option::_ [established|tcp-established|sample|intial|rst|first-fragment]
-    * _established_ - only match established connections, implements tcp-established for tcp and sets destination port to 1024- 65535 for udp if destination port is not defined.
-    * _tcp-established_ - only match established tcp connections, based on statefull match or TCP flags. Not supported for other protocols.
-    * _sample_ - not supported by all generators.  Samples traffic for netflow.
-    * _initial_ - currently only supported by juniper generator.  Appends tcp-initial to the term.
-    * _rst_ - currently only supported by juniper generator.  Appends "tcp-flags rst" to the term.
-    * _first-fragment_ - currently only supported by juniper generator.  Appends 'first-fragment' to the term.
-  * _platform:: one or more target platforms for which this term should ONLY be rendered
-  *_platform-exclude:: one or more target platforms for which this term should NEVER be rendered
-  * _protocol::_ the network protocols this term will match, such as tcp, udp, icmp, or a numeric value.
-  * _source-address::_ one or more source address tokens
-  * _source-exclude::_ exclude one or more address tokens from the specified source-address
-  * _source-port::_ one or more service definition tokens
-  * _verbatim::_ this specifies that the text enclosed within quotes should be rendered into the output without interpretation or modification.  This is sometimes used as a temporary workaround while new required features are being added.
-
-### Optionally Supported Keywords ###
-The following are keywords that can be optionally supported by output generators.  It is important to note that these may or may not function properly on all generators.
-
-  * _address::_ cisco only, one or more network address tokens
-  * _counter::_ juniper only, update a counter for matching packets
-  * _destination-interface::_ iptables and speedway only, specify specific interface a term should apply to (e.g. destination-interface:: eth3)
-  * _destination-prefix::_ juniper only, specify destination-prefix matching (e.g. source-prefix:: configured-neighbors-only)
-  * _destination-prefix_except::_ juniper only, specify destination-prefix exception(TODO:cmas Fill in more).
-  * _ether-type::_ juniper only, specify matching ether-type(e.g. ether-type:: arp)
-  * _fragement-offset::_ juniper only, specify a fragment offset of a fragmented packet
-  * _logging::_ supported juniper, srx and iptables/speedway, specify that this packet should be logged via syslog
-  * _loss-priority::_ juniper only, specify loss priority
-  * _packet-length::_ juniper only, specify packet length
-  * _policer::_ juniper only, specify which policer to apply to matching packets
-  * _precedence::_ juniper only, specify precendence of range 0-7.  May be a single integer, or a space separated list
-  * _protocol\_except::_ juniper only, allow all protocol "except" specified
-  * _qos::_ juniper only, apply quality of service classification to matching packets (e.g. qos:: af4)
-  * _routing-instance::_ juniper only, specify routing instance for matching packets
-  * _source-interface::_ iptables and speedway only, specify specific interface a term should apply to (e.g. source-interface:: eth3)
-  * _source-prefix::_ juniper only, specify source-prefix matching (e.g. source-prefix:: configured-neighbors-only)
-  * _source-prefix_except::_ juniper only, specify destination-prefix exception(TODO:cmas Fill in more).
-  * _timeout::_ Juniper SRX only, specify application timeout (default 60)
-  * _traffic-type::_ juniper only, specify traffic-type
+### Actions
+* _accept_
+* _deny_
 
 ### Term Examples ###
 The following are examples of how to construct a term, and assumes that naming definition tokens used have been defined in the definitions files.
