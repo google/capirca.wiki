@@ -1,37 +1,25 @@
-# Introduction #
+# Introduction
 
-This page is intended to provide the necessary information needed to install
-the libraries and files needed to begin using capirca.
-
-This page is changing rapidly as the code is migrated from its Google roots and to open source, and while the new structure of the code and usage is finalized.  Unfortunately, this page may be frequently out of date for short periods, but we will strive to keep it current.
-
-In its current form, this page is intended to provide a quick-start guide.  See the other wiki pages for more details.
-
-# Details #
-
-## Quick Start ##
+## Quick Start
 In the install directory, simply run:
 ```
-python aclgen.py 
+$ git clone https://github.com/google/capirca/
+$ cd capirca/
+$ python setup.py install
+$ aclgen
 ```
 This should generate sample output filters for cisco, juniper and iptables from the provided sample.pol policy file and the predefined network and service definitions.  The generated filters output files will appear in the ./filters/ directory.
 
-Optionally, you can provide arguments to the aclgen.py script the specifies a non-default location for naming definition, policy files and filter output directory.
+There are a number of arguments that can be used with Capirca. You can see the entire set of flags with the following command
+
 ```
-python aclgen.py --help
+python aclgen.py --helpfull
 ```
 
-## Manually Generating Naming, Policy, and Platform Generator Output ##
+## Installing from PIP
+We try to keep PIP up to date with the latest. We encourage people to install from source when possible.
 
-The following commands can be run from the parent installation directory to manually create a naming definitions object, policy objection, and render generator filter output.
+```
+pip install capirca
+```
 
-**Import naming library and create [naming object from definitions files](NamingLibrary.md)
-```
-  from lib import naming
-  defs = naming.Naming(‘./def’)
-```**Import policy library, read in the [policy data](PolicyFormat.md), and create a policy object
-```
-  from lib import policy
-  conf = open(‘./policies/sample.pol’).read()
-  pol = policy.ParsePolicy(conf, defs, optimize=True)
-```
